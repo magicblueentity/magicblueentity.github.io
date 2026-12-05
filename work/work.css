@@ -1,0 +1,804 @@
+/* ==========================================================================
+   Projects — selected work
+   A single dark composition: deep ink, a cold blue light, editorial type.
+   ========================================================================== */
+
+:root {
+  --ink: #08070a;
+  --ink-2: #0e0d12;
+  --paper: #f2f1ee;
+  --fog-1: rgba(242, 241, 238, 0.94);
+  --fog-2: rgba(242, 241, 238, 0.52);
+  --fog-3: rgba(242, 241, 238, 0.58);
+  --line: rgba(242, 241, 238, 0.12);
+  /* on ink the navy accent would vanish, so the dark stage uses its blue */
+  --accent: #5b7cff;
+  --accent-soft: rgba(91, 124, 255, 0.5);
+
+  --display: "Inter Tight", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  --gutter: clamp(1.25rem, 5vw, 2rem);
+  --measure: 40rem;
+  --bar-h: 3.5rem;
+  --card-w: clamp(16rem, 24vw, 22rem);
+  --radius: 4px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+/* index.html reserves a scrollbar gutter; mirror it so both headers 
+   sit at the same x on the same screen */
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 600;
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+svg {
+  display: block;
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 300;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  transform: translateY(-200%);
+  transition: transform 160ms var(--ease);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* Film grain over everything ---------------------------------------------- */
+
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 6s steps(6) infinite;
+}
+
+@keyframes grain {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -2%); }
+  80% { transform: translate(3%, 1%); }
+}
+
+/* Header — same structure and proportions as index.html ------------------ */
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--measure) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 120;
+  color: var(--paper);
+  --header-ink: var(--paper);
+  --header-tint: rgba(8, 7, 10, 0.72);
+  transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+}
+
+:root[data-theme="light"] .site-header {
+  --header-tint: rgba(244, 243, 240, 0.82);
+}
+
+.site-header.is-solid {
+  background: var(--header-tint);
+  -webkit-backdrop-filter: saturate(180%) blur(10px);
+  backdrop-filter: saturate(180%) blur(10px);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.header-inner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1.5rem;
+  height: var(--bar-h);
+  border-bottom: 1px solid var(--line);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  flex: none;
+}
+
+/* The mark ships as two real image files, one per theme: the original on ink
+   and a recoloured copy on paper. Both are in the markup and the theme shows
+   one, so the shape is always drawn exactly as authored — no mask or filter. */
+.wordmark img {
+  display: block;
+  width: auto;
+  height: 1.375rem;
+}
+
+.wordmark .logo-on-paper {
+  display: none;
+}
+
+:root[data-theme="light"] .wordmark .logo-on-ink {
+  display: none;
+}
+
+:root[data-theme="light"] .wordmark .logo-on-paper {
+  display: block;
+}
+
+/* No explicit choice: follow the OS, matching the page's own theme tokens */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .wordmark .logo-on-ink {
+    display: none;
+  }
+
+  :root:not([data-theme]) .wordmark .logo-on-paper {
+    display: block;
+  }
+}
+
+.header-inner > .site-nav {
+  justify-self: center;
+}
+
+.site-nav ul {
+  display: flex;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav a {
+  font-size: 0.8125rem;
+  color: var(--fog-2);
+  transition: color 120ms ease;
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current] {
+  color: var(--header-ink);
+}
+
+.theme-toggle {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  /* index pulls the toggle 0.25rem into the gutter; match it here */
+  margin-right: -0.25rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fog-2);
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+
+.theme-toggle:hover {
+  color: var(--header-ink);
+}
+
+/* The stage follows the page theme, like index.html's tokens do */
+:root[data-theme="light"] .theme-toggle .icon-sun {
+  display: block;
+}
+
+:root[data-theme="light"] .theme-toggle .icon-moon {
+  display: none;
+}
+
+:root:not([data-theme]) .theme-toggle .icon-sun,
+:root[data-theme="dark"] .theme-toggle .icon-sun {
+  display: none;
+}
+
+:root:not([data-theme]) .theme-toggle .icon-moon,
+:root[data-theme="dark"] .theme-toggle .icon-moon {
+  display: block;
+}
+
+/* Stage ------------------------------------------------------------------- */
+
+.stage {
+  position: relative;
+  height: 100dvh;
+  perspective: 1000px;
+  perspective-origin: 50% 48%;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.aura {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  width: 78vmax;
+  height: 78vmax;
+  margin: -39vmax 0 0 -39vmax;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent) 26%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 8%, transparent) 34%,
+    transparent 66%
+  );
+  filter: blur(28px);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, opacity;
+}
+
+.floor {
+  position: absolute;
+  inset: -30% -40% -40%;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: clamp(56px, 7vw, 96px) clamp(56px, 7vw, 96px);
+  -webkit-mask-image: radial-gradient(58% 52% at 50% 46%, #000 10%, transparent 88%);
+  mask-image: radial-gradient(58% 52% at 50% 46%, #000 10%, transparent 88%);
+  transform: rotateX(64deg) scale(2.6) translateZ(-360px);
+  transform-origin: 50% 46%;
+  opacity: 0.75;
+  will-change: transform;
+}
+
+.dust {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Corridor ---------------------------------------------------------------- */
+
+.corridor {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.corridor.is-dragging {
+  cursor: grabbing;
+}
+
+.track {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 4.5rem);
+  margin: 0;
+  padding-inline: calc(50vw - var(--card-w) / 2);
+  list-style: none;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Cards ------------------------------------------------------------------- */
+
+.card {
+  position: relative;
+  flex: none;
+  width: var(--card-w);
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.card-plane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: clamp(22rem, 58vh, 33rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(168deg, var(--ink-2) 0%, #0a0910 62%, #0c0b14 100%);
+  overflow: hidden;
+  will-change: transform;
+  backface-visibility: hidden;
+  box-shadow: 0 40px 90px -50px rgba(0, 0, 0, 0.9);
+}
+
+/* The generated artwork sits behind the type */
+.card-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 1;
+  transform: scale(1.06);
+  transition: transform 600ms var(--ease);
+}
+
+.card.is-active .card-art {
+  transform: scale(1);
+}
+
+.card-art canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Readability veil over the artwork */
+.card-plane::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    rgba(8, 7, 10, 0.92) 0%,
+    rgba(8, 7, 10, 0.66) 30%,
+    rgba(8, 7, 10, 0.08) 62%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.card-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  padding: clamp(1.25rem, 1.8vw, 1.75rem);
+}
+
+.card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  color: var(--fog-2);
+}
+
+.card-num {
+  color: var(--accent);
+}
+
+.card-cat {
+  text-transform: uppercase;
+  color: var(--fog-3);
+}
+
+.card-main {
+  margin-top: auto;
+  padding-top: 3rem;
+}
+
+.card h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.625rem, 2.5vw, 2.25rem);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.card p {
+  margin: 0.75rem 0 0;
+  max-width: 34ch;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--fog-2);
+  text-wrap: pretty;
+  /* keep the type block from ever pushing the footer out of the card */
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: clamp(1.25rem, 3vh, 1.75rem);
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--line);
+}
+
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card-tags li {
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.04em;
+  color: var(--fog-3);
+}
+
+.card-tags li + li::before {
+  content: "·";
+  margin-right: 0.375rem;
+  color: var(--fog-3);
+}
+
+.card-arrow {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-top: 1px solid var(--fog-2);
+  border-right: 1px solid var(--fog-2);
+  transform: rotate(45deg);
+  opacity: 0;
+  transition: opacity 240ms var(--ease), transform 240ms var(--ease);
+}
+
+.card.is-active .card-arrow {
+  opacity: 1;
+}
+
+/* Active card: a thin accent keyline and lift, no heavy chrome */
+.card.is-active .card-plane {
+  border-color: color-mix(in srgb, var(--accent) 46%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 14%, transparent),
+    0 50px 120px -50px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+/* Masthead — index.html's section heading, over the stage ------------------ */
+
+.masthead {
+  position: absolute;
+  top: calc(var(--bar-h) + clamp(1rem, 3vh, 2rem));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  width: 100%;
+  max-width: calc(var(--measure) + var(--gutter) * 2);
+  padding-inline: var(--gutter);
+  pointer-events: none;
+}
+
+.masthead h2 {
+  margin: 0 0 0.5rem;
+  font-family: var(--body);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fog-2);
+}
+
+.masthead p {
+  margin: 0;
+  max-width: 32rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--fog-2);
+  text-wrap: pretty;
+}
+
+.masthead #count,
+.masthead #total {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  color: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+
+/* HUD --------------------------------------------------------------------- */
+
+.hud {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: clamp(1.25rem, 3.5vh, 2.25rem);
+  z-index: 80;
+}
+
+.rail {
+  height: 1px;
+  background: var(--line);
+}
+
+.rail span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--paper);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.hud-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.125rem;
+}
+
+.ctrl {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgba(8, 7, 10, 0.5);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--fog-2);
+  cursor: pointer;
+  transition: color 180ms var(--ease), border-color 180ms var(--ease), transform 180ms var(--ease);
+}
+
+.ctrl:hover:not(:disabled) {
+  color: var(--paper);
+  border-color: var(--accent-soft);
+  transform: translateY(-1px);
+}
+
+.ctrl:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.hud-hint {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  color: var(--fog-3);
+}
+
+/* Small screens ----------------------------------------------------------- */
+
+@media (max-width: 40rem) {
+  :root {
+    --card-w: min(16rem, 70vw);
+    --bar-h: 3.5rem;
+  }
+
+  .site-nav {
+    display: none;
+  }
+
+  .header-inner {
+    grid-template-columns: 1fr auto;
+  }
+
+  .theme-toggle {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .card-plane {
+    height: min(30rem, 58vh);
+  }
+
+  .masthead {
+    max-width: 70vw;
+  }
+
+  .title {
+    font-size: clamp(1.75rem, 9vw, 2.5rem);
+  }
+
+  .hud-hint {
+    display: none;
+  }
+
+  .floor {
+    transform: rotateX(70deg) scale(3.2) translateZ(-360px);
+  }
+
+  .masthead {
+    top: calc(var(--bar-h) + 0.75rem);
+  }
+
+  .masthead p {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (max-height: 40rem) {
+  .title {
+    font-size: clamp(1.75rem, 5vh, 2.75rem);
+  }
+
+  .card-plane {
+    height: min(24rem, 62vh);
+  }
+
+  .card-main {
+    padding-top: 1.5rem;
+  }
+}
+
+/* Footer — same as index.html ------------------------------------------- */
+
+footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  padding-block: 0.875rem 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.75rem;
+  color: var(--fog-3);
+  pointer-events: none;
+}
+
+footer p {
+  margin: 0;
+  max-width: none;
+}
+
+/* Light theme: the stage becomes paper, the cards stay ink ------------------
+   The card keeps its own dark surface in both themes (its type, veil and
+   artwork are tuned for ink), so these are re-declared on the card scope. */
+
+:root[data-theme="light"] {
+  --ink: #f4f3f0;
+  --ink-2: #faf9f6;
+  --paper: #141416;
+  --fog-1: rgba(20, 20, 22, 0.92);
+  --fog-2: rgba(20, 20, 22, 0.74);
+  --fog-3: rgba(20, 20, 22, 0.68);
+  --line: rgba(20, 20, 22, 0.14);
+  --accent: #050a30;
+  --accent-soft: rgba(5, 10, 48, 0.5);
+}
+
+.card {
+  --card-ink: #08070e;
+  --card-ink-2: #0e0d12;
+  --card-paper: #f2f1ee;
+  --card-line: rgba(242, 241, 238, 0.13);
+  --card-fog-2: rgba(242, 241, 238, 0.6);
+  --card-fog-3: rgba(242, 241, 238, 0.4);
+}
+
+:root[data-theme="light"] .card {
+  --card-ink: #0c0b12;
+  --card-ink-2: #15131d;
+}
+
+.card-plane {
+  border-color: var(--card-line);
+  background: linear-gradient(168deg, var(--card-ink-2) 0%, var(--card-ink) 62%, #0c0b14 100%);
+}
+
+.card h2,
+.card .card-cat,
+.card .card-tags li,
+.card .card-num {
+  color: var(--card-paper);
+}
+
+/* Inside the card the surface is ink in both themes, so the card keeps a blue
+   rather than the page's navy accent, which would disappear here. */
+.card-num {
+  color: #9db2ff;
+}
+
+.card .card-cat,
+.card .card-tags li,
+.card .card-arrow {
+  border-color: var(--card-fog-3);
+  color: var(--card-fog-3);
+}
+
+.card p,
+.card .card-top {
+  color: var(--card-fog-2);
+}
+
+.card .card-foot {
+  border-top-color: var(--card-line);
+}
+
+.card .card-arrow {
+  border-color: var(--card-fog-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+  }
+
+  .floor,
+  .grain {
+    display: none;
+  }
+}

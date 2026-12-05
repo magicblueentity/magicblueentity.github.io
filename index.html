@@ -6,17 +6,21 @@
   <title>MagicBlueEntity</title>
   <meta name="description" content="MagicBlueEntity — developer.">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="has-banner">
+  <a class="skip-link" href="#main">Skip to content</a>
+
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="wordmark" href="#top" aria-label="MagicBlueEntity, back to top">
-        <img src="logo.svg" alt="" width="1317" height="1001">
+        <img class="logo-on-banner" src="logo.svg" alt="" width="1317" height="1001">
+        <img class="logo-on-paper" src="logo-navy.svg" alt="" width="1317" height="1001">
       </a>
 
-      <nav class="site-nav" aria-label="Sections">
+      <nav class="site-nav" id="site-nav" popover aria-label="Sections">
         <ul>
           <li><a href="#about">About</a></li>
           <li><a href="#work">Projects</a></li>
@@ -24,6 +28,11 @@
           <li><a href="#contact">Contact</a></li>
         </ul>
       </nav>
+
+      <button class="nav-toggle" type="button" popovertarget="site-nav" aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation">
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+      </button>
 
       <button class="theme-toggle" type="button" aria-label="Switch theme">
         <svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
@@ -45,7 +54,7 @@
     </div>
   </section>
 
-  <main>
+  <main id="main">
     <section id="about" class="wrap">
       <h2>About</h2>
       <div class="prose" data-slot="about">
@@ -56,53 +65,114 @@
 
     <section id="work" class="wrap">
       <h2>Projects</h2>
-      <ul class="cards" data-slot="work">
-        <li class="card">
-          <span class="card-title">Operating systems &amp; kernels</span>
-          <span class="card-meta">Exploring what sits below the program: scheduling, memory and the boundary between hardware and software.</span>
-        </li>
-        <li class="card">
-          <span class="card-title">Programming languages</span>
-          <span class="card-meta">Lexing, parsing and evaluating — building small languages to understand how code becomes behaviour.</span>
-        </li>
-        <li class="card">
-          <span class="card-title">Cybersecurity</span>
-          <span class="card-meta">Studying how systems fail, and what that reveals about how they are put together.</span>
-        </li>
-        <li class="card">
-          <span class="card-title">AI &amp; retrieval-augmented coding</span>
-          <span class="card-meta">Experimenting with how models and retrieved context combine to help write and reason about code.</span>
-        </li>
-        <li class="card">
-          <span class="card-title">Offline-first software</span>
-          <span class="card-meta">Local-first data, sync and what it takes for an app to keep working without a network.</span>
-        </li>
-        <li class="card">
-          <span class="card-title">Developer tools &amp; desktop utilities</span>
-          <span class="card-meta">Small tools that make everyday work easier to see and change.</span>
-        </li>
-        <li class="card">
-          <span class="card-title">Web products</span>
-          <span class="card-meta">Building interfaces to put the rest of these ideas in front of people.</span>
-        </li>
-      </ul>
+      <a class="feature" href="work/index.html">
+        <span class="feature-text">
+          <span class="feature-kicker">Gallery</span>
+          <span class="feature-title">Seven projects, in 3D</span>
+          <span class="feature-meta">Scroll or drag through GC-AOS, EncryptHome, RACE and more.</span>
+        </span>
+        <span class="feature-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
     </section>
 
     <section id="skills" class="wrap">
       <h2>Languages</h2>
-      <dl class="skills" data-slot="skills">
-        <div class="skill-group">
-          <dt>Experimented with</dt>
-          <dd>C, Rust, Python, TypeScript/JavaScript, C#, C++</dd>
+      <p class="section-lede">Six languages, each one reached for something different. Pick one to see what I use it for.</p>
+
+      <div class="lang-browser">
+        <div class="lang-list" role="tablist" aria-label="Languages I work with" aria-orientation="vertical">
+          <button class="lang-tab" role="tab" id="tab-c" aria-controls="panel-c" aria-selected="true" tabindex="0">
+            <span class="lang-name">C</span>
+            <span class="lang-role">systems</span>
+          </button>
+          <button class="lang-tab" role="tab" id="tab-rust" aria-controls="panel-rust" aria-selected="false" tabindex="-1">
+            <span class="lang-name">Rust</span>
+            <span class="lang-role">safe systems</span>
+          </button>
+          <button class="lang-tab" role="tab" id="tab-python" aria-controls="panel-python" aria-selected="false" tabindex="-1">
+            <span class="lang-name">Python</span>
+            <span class="lang-role">scripts &amp; ideas</span>
+          </button>
+          <button class="lang-tab" role="tab" id="tab-ts" aria-controls="panel-ts" aria-selected="false" tabindex="-1">
+            <span class="lang-name">TypeScript / JavaScript</span>
+            <span class="lang-role">the web</span>
+          </button>
+          <button class="lang-tab" role="tab" id="tab-csharp" aria-controls="panel-csharp" aria-selected="false" tabindex="-1">
+            <span class="lang-name">C#</span>
+            <span class="lang-role">applications</span>
+          </button>
+          <button class="lang-tab" role="tab" id="tab-cpp" aria-controls="panel-cpp" aria-selected="false" tabindex="-1">
+            <span class="lang-name">C++</span>
+            <span class="lang-role">engines &amp; speed</span>
+          </button>
         </div>
-      </dl>
+
+        <div class="lang-panels">
+          <div class="lang-panel" role="tabpanel" id="panel-c" aria-labelledby="tab-c" tabindex="0">
+            <p class="lang-where">Where it shows up &mdash; GC-AOS</p>
+            <p class="lang-desc">The language I reach for when there is no runtime to hide behind: the GC-AOS kernel, boot path and drivers are written close to the metal, so every allocation and every pointer is a decision I had to make on purpose.</p>
+          </div>
+          <div class="lang-panel" role="tabpanel" id="panel-rust" aria-labelledby="tab-rust" tabindex="0" hidden>
+            <p class="lang-where">Where it shows up &mdash; tooling</p>
+            <p class="lang-desc">Systems work with the borrow checker as a collaborator instead of a referee. It is where I go once a C prototype has taught me what the shape of the problem really is and I want the same performance without the same traps.</p>
+          </div>
+          <div class="lang-panel" role="tabpanel" id="panel-python" aria-labelledby="tab-python" tabindex="0" hidden>
+            <p class="lang-where">Where it shows up &mdash; experiments</p>
+            <p class="lang-desc">The sketch pad. Parsers, generators, little servers and the scripts that hold other experiments together &mdash; written first for understanding, then rewritten in something stricter if the idea survives.</p>
+          </div>
+          <div class="lang-panel" role="tabpanel" id="panel-ts" aria-labelledby="tab-ts" tabindex="0" hidden>
+            <p class="lang-where">Where it shows up &mdash; EncryptHome, RACE, instrux, OffNet</p>
+            <p class="lang-desc">Everything that has to exist in a browser and stay honest about its types: the interfaces, the local-first sync and this site itself &mdash; a gallery of cards drawn with nothing but a canvas and a scroll wheel.</p>
+          </div>
+          <div class="lang-panel" role="tabpanel" id="panel-csharp" aria-labelledby="tab-csharp" tabindex="0" hidden>
+            <p class="lang-where">Where it shows up &mdash; desktop</p>
+            <p class="lang-desc">Windows desktop applications, where the interesting part is rarely the language and always the boundary between a managed world and the operating system underneath it.</p>
+          </div>
+          <div class="lang-panel" role="tabpanel" id="panel-cpp" aria-labelledby="tab-cpp" tabindex="0" hidden>
+            <p class="lang-where">Where it shows up &mdash; Backend-roadmap</p>
+            <p class="lang-desc">The middle ground: enough abstraction to keep a larger program navigable, enough control that memory layout and lifetime are still mine to spend deliberately.</p>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section id="contact" class="wrap">
+    <section id="contact" class="wrap contact-section">
       <h2>Contact</h2>
       <ul class="links" data-slot="links">
         <li><a href="https://github.com/magicblueentity"><span>GitHub</span><span class="link-label">github</span></a></li>
       </ul>
+
+      <div class="contact-panel">
+        <p class="contact-panel-title">Send a message</p>
+
+        <form class="contact-form" action="https://api.web3forms.com/submit" method="POST">
+          <input type="hidden" name="access_key" value="f6d99410-0b5c-49f5-9a62-8a89c4fed90d">
+          <input type="hidden" name="subject" value="New message from magicblueentity.github.io">
+          <input type="hidden" name="from_name" value="MagicBlueEntity portfolio">
+          <!-- Trap for bots: people never see or fill this -->
+          <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+          <div class="field">
+            <label for="cf-name">Name</label>
+            <input type="text" id="cf-name" name="name" placeholder="Your name" required autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="cf-email">Email</label>
+            <input type="email" id="cf-email" name="email" placeholder="you@example.com" required autocomplete="email">
+          </div>
+          <div class="field">
+            <label for="cf-message">Message</label>
+            <textarea id="cf-message" name="message" rows="4" placeholder="What would you like to talk about?" required></textarea>
+          </div>
+
+          <div class="form-foot">
+            <button type="submit">Send &rarr;</button>
+            <p class="form-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </div>
     </section>
   </main>
 
