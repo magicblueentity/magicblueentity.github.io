@@ -21,6 +21,62 @@
   const isDark = () =>
     root.dataset.theme ? root.dataset.theme === 'dark' : prefersDark.matches;
 
+  /* hCaptcha bakes its theme into the rendered iframe, so a theme change means
+     rendering the widget again. Web3Forms renders it once on load; we take it
+     over afterwards. If the API is not there yet, the next attempt retries. */
+  let captchaWidget = null;
+
+  const themeCaptcha = (dark) => {
+    const host = document.querySelector('.h-captcha');
+    const api = window.hcaptcha;
+
+    if (!host || !api || typeof api.render !== 'function') return;
+
+    /* Already showing the right theme: nothing to do */
+    if (captchaWidget !== null && captchaWidget !== undefined) {
+      const iframe = host.querySelector('iframe');
+      const shown = iframe && /[?&#]theme=([^&]*)/.exec(iframe.src);
+      if (shown && shown[1] === (dark ? 'dark' : 'light')) return;
+
+      try {
+        api.remove(captchaWidget);
+      } catch {
+        /* the widget is gone already */
+      }
+      host.replaceChildren();
+    } else {
+      /* First run: clear whatever Web3Forms rendered implicitly */
+      const implicit = host.querySelector('iframe');
+      if (implicit) {
+        try {
+          api.remove(0);
+        } catch {
+          /* nothing to remove */
+        }
+        host.replaceChildren();
+      }
+    }
+
+    const sitekey = host.dataset.sitekey;
+    if (!sitekey) return;
+
+    const response = document.querySelector('textarea[name="h-captcha-response"]');
+    if (response) response.value = '';
+
+    try {
+      captchaWidget = api.render(host, {
+        sitekey,
+        theme: dark ? 'dark' : 'light',
+        callback: (token) => {
+          const field = document.querySelector('textarea[name="h-captcha-response"]');
+          if (field) field.value = token;
+        },
+      });
+    } catch {
+      captchaWidget = null;
+    }
+  };
+
   const syncTheme = () => {
     const dark = isDark();
     if (themeColor) themeColor.content = dark ? PAPER.dark : PAPER.light;
@@ -28,6 +84,7 @@
       toggle.setAttribute('aria-pressed', String(dark));
       toggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
     }
+    themeCaptcha(dark);
   };
 
   if (toggle) {
@@ -43,6 +100,18 @@
   }
 
   syncTheme();
+
+  /* The hCaptcha API arrives with Web3Forms' async script, after this runs */
+  const retryCaptcha = () => {
+    if (!document.querySelector('.h-captcha')) return;
+    if (window.hcaptcha && typeof window.hcaptcha.render === 'function') {
+      themeCaptcha(isDark());
+    } else {
+      setTimeout(retryCaptcha, 200);
+    }
+  };
+
+  retryCaptcha();
 
   /* Follow the OS while no explicit choice has been made */
   const onSchemeChange = () => {
@@ -170,8 +239,19 @@
       status.classList.toggle('is-error', Boolean(isError));
     };
 
+    /* hCaptcha injects its token field after load, so look it up each submit */
+    const captchaField = () => form.querySelector('textarea[name="h-captcha-response"]');
+
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
+
+      /* Never send without a solved captcha */
+      const captcha = captchaField();
+      if (!captcha || !captcha.value) {
+        say('Please complete the captcha first.', true);
+        return;
+      }
+
       button.disabled = true;
       say('Sending…', false);
 
@@ -185,6 +265,9 @@
 
         if (response.ok && result.success) {
           form.reset();
+          const solved = captchaField();
+          if (solved) solved.value = '';
+          if (window.hcaptcha) window.hcaptcha.reset();
           say('Thanks — your message is on its way.', false);
         } else {
           say(result.message || 'That did not go through. Please try again.', true);

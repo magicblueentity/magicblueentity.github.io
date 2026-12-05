@@ -167,6 +167,9 @@
             <textarea id="cf-message" name="message" rows="4" placeholder="What would you like to talk about?" required></textarea>
           </div>
 
+          <!-- hCaptcha, provided by Web3Forms' client script -->
+          <div class="h-captcha" data-captcha="true"></div>
+
           <div class="form-foot">
             <button type="submit">Send &rarr;</button>
             <p class="form-status" role="status" aria-live="polite"></p>
@@ -180,6 +183,7 @@
     <p>© <span id="year">2026</span> MagicBlueEntity</p>
   </footer>
 
+  <script src="https://web3forms.com/client/script.js" async defer></script>
   <script src="script.js"></script>
 </body>
 </html>
