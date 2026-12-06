@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitHub stats — MagicBlueEntity</title>
+  <meta name="description" content="Public GitHub profile statistics for MagicBlueEntity.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <script>
+    (() => {
+      try {
+        const destination = sessionStorage.getItem('page-transition-target');
+        sessionStorage.removeItem('page-transition-target');
+        sessionStorage.removeItem('index-loading-skip');
+        if (!('CSSViewTransitionRule' in window) && destination === location.href) {
+          document.documentElement.classList.add('page-transitioning');
+        }
+      } catch {}
+    })();
+  </script>
+  <script>
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="github.css">
+  <link rel="stylesheet" href="../page-transition.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to stats</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="../index.html" aria-label="MagicBlueEntity, back to home">
+        <img class="logo-on-banner" src="../logo.svg" alt="" width="1317" height="1001">
+        <img class="logo-on-paper" src="../logo-navy.svg" alt="" width="1317" height="1001">
+      </a>
+
+      <nav class="site-nav" id="site-nav" popover aria-label="Sections">
+        <button class="site-nav-close" type="button" popovertarget="site-nav" popovertargetaction="hide" aria-controls="site-nav" aria-label="Close navigation">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <path d="m6 6 12 12M18 6 6 18"/>
+          </svg>
+        </button>
+        <button class="theme-toggle theme-toggle-menu" type="button" aria-label="Switch theme" aria-pressed="false">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4.2"/>
+            <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
+          </svg>
+        </button>
+        <ul>
+          <li><a href="../index.html#about">About</a></li>
+          <li><a href="../work/">Projects</a></li>
+          <li><a href="../index.html#skills">Languages</a></li>
+          <li><a href="./" aria-current="page">GitHub</a></li>
+          <li><a href="../index.html#contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <button class="nav-toggle" type="button" popovertarget="site-nav" aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M4 6.5h16M4 12h16M4 17.5h16"/>
+        </svg>
+      </button>
+
+      <button class="theme-toggle" type="button" aria-label="Switch theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4.2"/>
+          <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="github-page wrap" id="main">
+    <div class="github-overview">
+      <section class="github-profile" aria-labelledby="github-title">
+        <div class="github-identity">
+          <div class="github-avatar">
+            <span id="github-avatar-fallback" aria-hidden="true">MBE</span>
+            <img id="github-avatar" src="" alt="" hidden>
+          </div>
+          <div class="github-identity-copy">
+            <p class="github-eyebrow">GitHub profile</p>
+            <h1 id="github-title">MagicBlueEntity</h1>
+            <a class="github-handle" id="github-handle" href="https://github.com/magicblueentity">@magicblueentity</a>
+            <p class="github-bio" id="github-bio" hidden></p>
+          </div>
+        </div>
+        <a class="github-profile-link" href="https://github.com/magicblueentity" target="_blank" rel="noopener noreferrer">
+          View profile <span aria-hidden="true">↗</span>
+        </a>
+      </section>
+
+      <section class="github-stats" aria-labelledby="github-stats-title">
+        <div class="github-stats-heading">
+          <h2 id="github-stats-title">Profile stats</h2>
+        </div>
+
+        <dl class="github-stats-grid" aria-label="Public GitHub statistics" aria-busy="true">
+          <div class="github-stat">
+            <dt>Followers</dt>
+            <dd class="github-stat-value" id="github-followers">—</dd>
+          </div>
+          <div class="github-stat">
+            <dt>Public repositories</dt>
+            <dd class="github-stat-value" id="github-repos">—</dd>
+          </div>
+          <div class="github-stat">
+            <dt>Stars</dt>
+            <dd class="github-stat-value" id="github-stars">—</dd>
+          </div>
+          <div class="github-stat">
+            <dt>Forks</dt>
+            <dd class="github-stat-value" id="github-forks">—</dd>
+          </div>
+        </dl>
+        <p class="github-stats-status" id="github-stats-status" role="status" aria-live="polite">Loading public GitHub stats…</p>
+      </section>
+    </div>
+
+    <section class="github-repositories" aria-labelledby="github-repositories-title">
+      <div class="github-repositories-heading">
+        <div>
+          <p class="github-eyebrow">Recently updated</p>
+          <h2 id="github-repositories-title">Repositories</h2>
+        </div>
+        <a href="https://github.com/magicblueentity?tab=repositories" target="_blank" rel="noopener noreferrer">
+          All repositories <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <div class="github-repository-list" id="github-repository-list" aria-live="polite" aria-busy="true">
+        <p class="github-repository-loading">Loading repositories…</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="github-footer">
+    <div class="wrap github-footer-inner">
+      <a href="../index.html">Back to portfolio <span aria-hidden="true">←</span></a>
+      <span>© <span id="year">2026</span> MagicBlueEntity</span>
+    </div>
+  </footer>
+
+  <script src="../script.js"></script>
+  <script src="github.js"></script>
+  <script src="../page-transition.js"></script>
+</body>
+</html>
