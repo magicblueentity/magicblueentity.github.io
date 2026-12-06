@@ -7,13 +7,14 @@
      -------------------------------------------------------------------------- */
   const PROJECTS = [
     {
-      title: 'GC-AOS',
+      title: 'AOS',
       category: 'Operating system',
       description:
         'A Unix-like operating system built from scratch: custom kernel, GUI, networking, virtual filesystem, running on ARM64 and x86.',
       tags: ['C', 'ARM64 / x86', 'kernel'],
       year: '2026',
       art: 'orbit',
+      repo: null,
     },
     {
       title: 'EncryptHome',
@@ -23,6 +24,7 @@
       tags: ['AES-256-GCM', 'Argon2id', 'desktop'],
       year: '2026',
       art: 'prism',
+      repo: 'https://github.com/ANCORATE/EncryptHome',
     },
     {
       title: 'RACE',
@@ -32,6 +34,7 @@
       tags: ['agents', 'retrieval', 'CLI'],
       year: '2026',
       art: 'flow',
+      repo: 'https://github.com/magicblueentity/race',
     },
     {
       title: 'OpenDrop',
@@ -41,6 +44,7 @@
       tags: ['C#', 'WinUI 3', 'Python'],
       year: '2025',
       art: 'wave',
+      repo: 'https://github.com/magicblueentity/OpenDrop',
     },
     {
       title: 'Backend-roadmap',
@@ -50,6 +54,7 @@
       tags: ['system design', 'DevOps', 'open source'],
       year: '2025',
       art: 'grid',
+      repo: 'https://github.com/magicblueentity/Backend-roadmap',
     },
     {
       title: 'instrux',
@@ -59,6 +64,7 @@
       tags: ['compilers', 'bytecode', 'REPL'],
       year: '2025',
       art: 'flow',
+      repo: 'https://github.com/magicblueentity/instrux',
     },
     {
       title: 'OffNet',
@@ -68,6 +74,7 @@
       tags: ['offline-first', 'sync', 'Electron'],
       year: '2024',
       art: 'wave',
+      repo: 'https://github.com/magicblueentity/OffNet',
     },
   ];
   /* ------------------------------------------------------------------------ */
@@ -79,9 +86,6 @@
   const railFill = document.getElementById('railFill');
   const prevBtn = document.getElementById('prev');
   const nextBtn = document.getElementById('next');
-  const aura = document.getElementById('aura');
-  const floor = document.querySelector('.floor');
-  const dustCanvas = document.getElementById('dust');
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const pad = (n) => String(n).padStart(2, '0');
@@ -239,8 +243,19 @@
     const card = document.createElement('li');
     card.className = 'card';
 
-    const plane = document.createElement('article');
+    const plane = document.createElement(project.repo ? 'a' : 'article');
     plane.className = 'card-plane';
+    if (project.repo) {
+      plane.href = project.repo;
+      plane.target = '_blank';
+      plane.rel = 'noopener noreferrer';
+      plane.setAttribute('aria-label', `View ${project.title} on GitHub`);
+      plane.addEventListener('click', (event) => {
+        if (suppressCardClick) {
+          event.preventDefault();
+        }
+      });
+    }
 
     const art = document.createElement('div');
     art.className = 'card-art';
@@ -277,9 +292,14 @@
       item.textContent = tag;
       tags.append(item);
     });
-    const arrow = document.createElement('span');
-    arrow.className = 'card-arrow';
-    foot.append(tags, arrow);
+    if (project.repo) {
+      const arrow = document.createElement('span');
+      arrow.className = 'card-arrow';
+      arrow.setAttribute('aria-hidden', 'true');
+      foot.append(tags, arrow);
+    } else {
+      foot.append(tags);
+    }
 
     inner.append(top, main, foot);
     plane.append(art, inner);
@@ -291,40 +311,6 @@
 
   const paintAll = () => cards.forEach((c, i) => paintArt(c.canvas, PROJECTS[i].art, c.seed));
 
-  /* Dust: a slow field of motes on a canvas, cheaper than DOM nodes -------- */
-
-  const dustCtx = dustCanvas.getContext('2d');
-  let dust = [];
-
-  const sizeDust = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    dustCanvas.width = Math.round(window.innerWidth * dpr);
-    dustCanvas.height = Math.round(window.innerHeight * dpr);
-    dustCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    dust = Array.from({ length: 90 }, () => ({
-      x: Math.random() * window.innerWidth,
-      y: Math.random() * window.innerHeight,
-      z: 0.15 + Math.random() * 0.85,
-      r: 0.4 + Math.random() * 1.3,
-    }));
-  };
-
-  const drawDust = () => {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    dustCtx.clearRect(0, 0, w, h);
-    dustCtx.fillStyle = '#e7e6ff';
-    for (const m of dust) {
-      const x = ((m.x - offset * 0.18 * m.z) % w + w) % w;
-      const y = ((m.y - offset * 0.05 * m.z) % h + h) % h;
-      dustCtx.globalAlpha = 0.06 + m.z * 0.22;
-      dustCtx.beginPath();
-      dustCtx.arc(x, y, m.r, 0, TAU);
-      dustCtx.fill();
-    }
-    dustCtx.globalAlpha = 1;
-  };
-
   /* State ------------------------------------------------------------------- */
 
   const N = cards.length;
@@ -332,20 +318,54 @@
   let maxOffset = 0;
   let offset = 0;
   let target = 0;
+  let springVelocity = 0;
   let pointerX = 0;
   let pointerY = 0;
   let currentIndex = 0;
+  let wheelSettleTimer = 0;
+
+  const SPRING_RESPONSE = 0.52;
+  const SPRING_DAMPING = 0.92;
+  const MOMENTUM_DECELERATION = 6.5;
+  const MAX_VELOCITY = 3600;
 
   const measure = () => {
+    const previousMaxOffset = maxOffset;
     spacing = N > 1 ? cards[1].card.offsetLeft - cards[0].card.offsetLeft : cards[0].card.offsetWidth;
     const firstCentre = cards[0].card.offsetLeft + cards[0].card.offsetWidth / 2;
     const lastCentre = cards[N - 1].card.offsetLeft + cards[N - 1].card.offsetWidth / 2;
     maxOffset = Math.max(0, lastCentre - firstCentre);
     target = clamp(target, 0, maxOffset);
-    offset = clamp(offset, 0, maxOffset);
+    if (maxOffset !== previousMaxOffset) {
+      offset = clamp(offset, 0, maxOffset);
+      springVelocity = 0;
+    }
   };
 
   const snap = () => (spacing ? clamp(Math.round(target / spacing) * spacing, 0, maxOffset) : 0);
+
+  const snapToVelocity = (velocity) => {
+    const projected = clamp(
+      clamp(offset, 0, maxOffset) + velocity / MOMENTUM_DECELERATION,
+      0,
+      maxOffset
+    );
+    return spacing ? clamp(Math.round(projected / spacing) * spacing, 0, maxOffset) : 0;
+  };
+
+  const rubberBand = (value) => {
+    const dimension = Math.max(window.innerWidth, 1);
+    const coefficient = 0.55;
+    if (value < 0) {
+      const distance = -value;
+      return -((distance * coefficient * dimension) / (dimension + coefficient * distance));
+    }
+    if (value > maxOffset) {
+      const distance = value - maxOffset;
+      return maxOffset + (distance * coefficient * dimension) / (dimension + coefficient * distance);
+    }
+    return value;
+  };
 
   /* Render ------------------------------------------------------------------ */
 
@@ -362,9 +382,9 @@
     const centre = width / 2;
     const span = width * 0.55;
     const flat = reduced.matches;
-    const velocity = target - offset;
+    const velocity = springVelocity;
 
-    const skew = flat ? 0 : clamp(velocity * 0.02, -5, 5);
+    const skew = flat ? 0 : clamp(velocity * 0.003, -5, 5);
     track.style.transform = `translate3d(${-offset}px, 0, 0) rotateY(${skew}deg)`;
 
     const activeIndex = spacing ? clamp(Math.round(offset / spacing), 0, N - 1) : 0;
@@ -401,16 +421,7 @@
 
     if (activeIndex !== currentIndex) setActive(activeIndex);
 
-    if (!flat) {
-      const drift = offset * 0.16;
-      floor.style.transform = `translate3d(${(-drift).toFixed(1)}px, 0, 0) rotateX(64deg) scale(2.6) translateZ(-360px)`;
-      aura.style.transform = `translate3d(${(-drift * 0.4).toFixed(1)}px, 0, 0)`;
-      aura.style.opacity = String(0.42 + (1 - Math.min(Math.abs(velocity), 400) / 400) * 0.22);
-    }
-
-    drawDust();
-
-    railFill.style.transform = `scaleX(${maxOffset ? clamp(target / maxOffset, 0, 1) : 0})`;
+    railFill.style.transform = `scaleX(${maxOffset ? clamp(offset / maxOffset, 0, 1) : 0})`;
     prevBtn.disabled = target <= 0.5;
     nextBtn.disabled = target >= maxOffset - 0.5;
   };
@@ -418,26 +429,63 @@
   /* Animation --------------------------------------------------------------- */
 
   let frame = 0;
+  let lastFrameTime = 0;
 
-  const tick = () => {
-    const diff = target - offset;
-    offset += diff * 0.12;
-    if (Math.abs(diff) < 0.15) offset = target;
+  const tick = (now) => {
+    frame = 0;
+    if (dragging) return;
+
+    let remaining = Math.min((now - lastFrameTime) / 1000, 0.05);
+    lastFrameTime = now;
+    if (remaining <= 0) remaining = 1 / 60;
+
+    const omega = (2 * Math.PI) / SPRING_RESPONSE;
+    while (remaining > 0) {
+      const dt = Math.min(remaining, 1 / 120);
+      const acceleration =
+        omega * omega * (target - offset) -
+        2 * SPRING_DAMPING * omega * springVelocity;
+      springVelocity += acceleration * dt;
+      offset += springVelocity * dt;
+      remaining -= dt;
+    }
+
+    if (Math.abs(target - offset) < 0.15 && Math.abs(springVelocity) < 4) {
+      offset = target;
+      springVelocity = 0;
+    }
+
     render();
-    frame = offset !== target ? requestAnimationFrame(tick) : 0;
+    if (offset !== target || springVelocity !== 0) frame = requestAnimationFrame(tick);
   };
 
   const start = () => {
-    if (document.hidden) {
+    if (document.hidden || reduced.matches) {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
       offset = target;
+      springVelocity = 0;
       render();
       return;
     }
-    if (!frame) frame = requestAnimationFrame(tick);
+    if (!frame) {
+      lastFrameTime = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
   };
 
   const goTo = (value) => {
+    window.clearTimeout(wheelSettleTimer);
+    wheelSettleTimer = 0;
     target = clamp(value, 0, maxOffset);
+    if (reduced.matches && !dragging) {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      offset = target;
+      springVelocity = 0;
+      render();
+      return;
+    }
     start();
   };
 
@@ -459,11 +507,27 @@
   viewport.addEventListener(
     'wheel',
     (event) => {
+      if (dragging) return;
       const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
       if (!delta) return;
       event.preventDefault();
       measure();
-      goTo(target + delta * (event.deltaMode === 1 ? 18 : 1));
+      const requested = target + delta * (event.deltaMode === 1 ? 18 : 1);
+      if (requested < 0 || requested > maxOffset) {
+        target = clamp(requested, 0, maxOffset);
+        offset = rubberBand(requested);
+        springVelocity = 0;
+        render();
+        start();
+      } else {
+        goTo(requested);
+      }
+      window.clearTimeout(wheelSettleTimer);
+      wheelSettleTimer = window.setTimeout(() => {
+        wheelSettleTimer = 0;
+        const velocity = clamp(springVelocity, -MAX_VELOCITY, MAX_VELOCITY);
+        goTo(snapToVelocity(velocity));
+      }, 110);
     },
     { passive: false }
   );
@@ -471,44 +535,98 @@
   let dragging = false;
   let dragX = 0;
   let dragStart = 0;
+  let dragStartTarget = 0;
+  let dragStartVelocity = 0;
+  let lastPointerX = 0;
+  let lastPointerTime = 0;
+  let dragVelocity = 0;
   let moved = 0;
+  let suppressCardClick = false;
 
   viewport.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || dragging) return;
     dragging = true;
     moved = 0;
+    suppressCardClick = false;
     dragX = event.clientX;
-    dragStart = target;
+    dragStart = offset;
+    dragStartTarget = target;
+    dragStartVelocity = springVelocity;
+    lastPointerX = event.clientX;
+    lastPointerTime = performance.now();
+    dragVelocity = 0;
+    target = offset;
+    springVelocity = 0;
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    window.clearTimeout(wheelSettleTimer);
+    wheelSettleTimer = 0;
     viewport.classList.add('is-dragging');
-    viewport.setPointerCapture(event.pointerId);
+    if (!event.target.closest?.('a.card-plane')) {
+      viewport.setPointerCapture(event.pointerId);
+    }
   });
 
-  viewport.addEventListener('pointermove', (event) => {
+  const updateDrag = (event) => {
+    const now = performance.now();
+    const elapsed = Math.max((now - lastPointerTime) / 1000, 0.001);
+    const deltaX = event.clientX - dragX;
+    moved = Math.max(moved, Math.abs(deltaX));
+    if (moved > 4) suppressCardClick = true;
+
+    const instantVelocity = -(event.clientX - lastPointerX) / elapsed;
+    dragVelocity = clamp(
+      dragVelocity * 0.65 + instantVelocity * 0.35,
+      -MAX_VELOCITY,
+      MAX_VELOCITY
+    );
+    lastPointerX = event.clientX;
+    lastPointerTime = now;
+
+    target = rubberBand(dragStart - deltaX);
+    offset = target;
+    springVelocity = dragVelocity;
+    render();
+  };
+
+  document.addEventListener('pointermove', (event) => {
     pointerX = (event.clientX / window.innerWidth) * 2 - 1;
     pointerY = (event.clientY / window.innerHeight) * 2 - 1;
 
     if (dragging) {
-      const dx = event.clientX - dragX;
-      moved += Math.abs(dx);
-      goTo(dragStart - dx * 1.55);
+      updateDrag(event);
     } else if (document.hidden === false) {
       start();
     }
   });
 
-  const endDrag = () => {
+  const endDrag = (event) => {
     if (!dragging) return;
+    if (event.type === 'pointerup' && event.clientX !== lastPointerX) updateDrag(event);
     dragging = false;
     viewport.classList.remove('is-dragging');
-    if (moved > 4) goTo(snap());
+
+    if (moved <= 4) {
+      springVelocity = dragStartVelocity;
+      goTo(dragStartTarget);
+      return;
+    }
+
+    const idleTime = performance.now() - lastPointerTime;
+    let velocity = idleTime > 100 ? 0 : dragVelocity * Math.exp(-idleTime / 100);
+    if (event.type === 'pointercancel') velocity = 0;
+    if ((offset < 0 && velocity < 0) || (offset > maxOffset && velocity > 0)) velocity = 0;
+
+    springVelocity = clamp(velocity, -MAX_VELOCITY, MAX_VELOCITY);
+    goTo(snapToVelocity(springVelocity));
   };
 
-  viewport.addEventListener('pointerup', endDrag);
-  viewport.addEventListener('pointercancel', endDrag);
+  document.addEventListener('pointerup', endDrag);
+  document.addEventListener('pointercancel', endDrag);
   viewport.addEventListener('pointerleave', () => {
     pointerX = 0;
     pointerY = 0;
-    start();
+    if (!dragging) start();
   });
 
   document.addEventListener('keydown', (event) => {
@@ -535,7 +653,6 @@
 
   window.addEventListener('resize', () => {
     measure();
-    sizeDust();
     paintAll();
     goTo(target);
   });
@@ -607,15 +724,131 @@
     syncHeader();
   }
 
-  const year = document.getElementById('year');
-  if (year) year.textContent = String(new Date().getFullYear());
+  const workMusic = document.getElementById('work-music');
+  const musicToggle = document.getElementById('music-toggle');
+
+  if (workMusic && musicToggle) {
+    let waitingForInteraction = false;
+
+    const removeInteractionListeners = () => {
+      document.removeEventListener('pointerdown', startAfterInteraction);
+      document.removeEventListener('keydown', startAfterInteraction);
+      waitingForInteraction = false;
+    };
+
+    const updateMusicToggle = () => {
+      musicToggle.setAttribute('aria-pressed', String(!workMusic.paused));
+    };
+
+    function startAfterInteraction(event) {
+      const target = event.target instanceof Element ? event.target : null;
+      if (target && (musicToggle.contains(target) || target.closest('a[href]'))) return;
+      removeInteractionListeners();
+      startMusic();
+    }
+
+    function startMusic() {
+      const playAttempt = workMusic.play();
+      if (!playAttempt) return;
+
+      playAttempt
+        .then(() => {
+          removeInteractionListeners();
+          updateMusicToggle();
+        })
+        .catch((error) => {
+          updateMusicToggle();
+          if (error.name === 'NotAllowedError') {
+            if (!waitingForInteraction) {
+              waitingForInteraction = true;
+              document.addEventListener('pointerdown', startAfterInteraction);
+              document.addEventListener('keydown', startAfterInteraction);
+            }
+          } else {
+            console.error('Background music playback failed.', error);
+          }
+        });
+    }
+
+    musicToggle.addEventListener('click', () => {
+      if (workMusic.paused) {
+        startMusic();
+      } else {
+        workMusic.pause();
+      }
+      updateMusicToggle();
+    });
+    workMusic.addEventListener('play', updateMusicToggle);
+    workMusic.addEventListener('pause', updateMusicToggle);
+    workMusic.addEventListener('error', () => {
+      console.error('Background music could not be loaded.', workMusic.error);
+    });
+
+    let fadeOutPromise = null;
+    window.fadeWorkMusicForNavigation = () => {
+      if (fadeOutPromise) return fadeOutPromise;
+      if (workMusic.paused || workMusic.volume === 0) {
+        workMusic.pause();
+        return Promise.resolve();
+      }
+
+      const startVolume = workMusic.volume;
+      fadeOutPromise = new Promise((resolve) => {
+        const startedAt = performance.now();
+        const fadeFrame = (now) => {
+          const progress = Math.min((now - startedAt) / 450, 1);
+          workMusic.volume = startVolume * (1 - progress);
+          if (progress < 1 && !workMusic.paused) {
+            requestAnimationFrame(fadeFrame);
+            return;
+          }
+
+          workMusic.pause();
+          workMusic.volume = startVolume;
+          fadeOutPromise = null;
+          resolve();
+        };
+        requestAnimationFrame(fadeFrame);
+      });
+      return fadeOutPromise;
+    };
+
+    let externalNavigationPending = false;
+    document.addEventListener('click', (event) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+
+      const target = event.target instanceof Element ? event.target : null;
+      const link = target?.closest('a[href]');
+      if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+
+      const destination = new URL(link.href, location.href);
+      if (!['http:', 'https:'].includes(destination.protocol) || destination.origin === location.origin) return;
+
+      event.preventDefault();
+      if (externalNavigationPending) return;
+      externalNavigationPending = true;
+      window.fadeWorkMusicForNavigation().then(() => location.assign(destination.href));
+    });
+
+    workMusic.volume = 0.18;
+    updateMusicToggle();
+    startMusic();
+  }
 
   /* Go ---------------------------------------------------------------------- */
 
   setActive(0);
   syncTheme();
   measure();
-  sizeDust();
   paintAll();
   render();
 

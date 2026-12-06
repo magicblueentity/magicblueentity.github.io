@@ -7,8 +7,21 @@
   <meta name="description" content="MagicBlueEntity — selected work.">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#08070a">
+  <script>
+    (() => {
+      try {
+        const destination = sessionStorage.getItem('page-transition-target');
+        sessionStorage.removeItem('page-transition-target');
+        sessionStorage.removeItem('index-loading-skip');
+        if (!('CSSViewTransitionRule' in window) && destination === location.href) {
+          document.documentElement.classList.add('page-transitioning');
+        }
+      } catch {}
+    })();
+  </script>
   <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="work.css">
+  <link rel="stylesheet" href="../page-transition.css">
   <script>
     // Apply a stored theme before first paint so the logo never flashes.
     try {
@@ -19,8 +32,6 @@
 </head>
 <body>
   <a class="skip-link" href="#gallery">Skip to gallery</a>
-
-  <div class="grain" aria-hidden="true"></div>
 
   <header class="site-header">
     <div class="wrap header-inner">
@@ -51,17 +62,13 @@
   </header>
 
   <main class="stage" id="gallery">
-    <div class="aura" id="aura" aria-hidden="true"></div>
-    <div class="floor" aria-hidden="true"></div>
-    <canvas class="dust" id="dust" aria-hidden="true"></canvas>
-
     <div class="corridor" id="viewport">
       <ol class="track" id="track"></ol>
     </div>
 
     <div class="masthead">
       <h2>Selected work</h2>
-      <p><span id="count">01</span> of <span id="total">07</span> — systems, cryptography, tooling and the web.</p>
+      <p>Systems, cryptography, tooling and the web.</p>
     </div>
 
     <div class="hud">
@@ -73,15 +80,23 @@
         <button class="ctrl" id="next" type="button" aria-label="Next project">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
         </button>
-        <span class="hud-hint">scroll · drag · ← →</span>
+        <button class="ctrl music-toggle" id="music-toggle" type="button" aria-label="Toggle background music" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.5 10v4h3l4 3V7l-4 3h-3Z"/>
+            <path class="music-wave" d="M15 9a5 5 0 0 1 0 6M17.5 6.5a9 9 0 0 1 0 11"/>
+          </svg>
+        </button>
+        <div class="project-count" aria-label="Current project count" aria-live="polite">
+          <span id="count">01</span>
+          <span class="count-divider" aria-hidden="true">/</span>
+          <span id="total">07</span>
+        </div>
       </div>
     </div>
   </main>
 
-  <footer class="wrap">
-    <p>© <span id="year">2026</span> MagicBlueEntity</p>
-  </footer>
-
+  <audio id="work-music" src="bg-music-work.mp3" autoplay loop preload="auto" hidden aria-hidden="true"></audio>
   <script src="work.js"></script>
+  <script src="../page-transition.js"></script>
 </body>
 </html>
