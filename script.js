@@ -218,15 +218,79 @@
 
   if (langList) {
     const tabs = [...langList.querySelectorAll('[role="tab"]')];
+    const panels = tabs
+      .map((tab) => document.getElementById(tab.getAttribute('aria-controls')))
+      .filter(Boolean);
+    const transitionClasses = [
+      'is-entering-forward',
+      'is-entering-backward',
+      'is-leaving-forward',
+      'is-leaving-backward',
+    ];
+    let transitionTimer = 0;
+    let transitionFrame = 0;
 
     const select = (tab, focus) => {
+      const currentTab = tabs.find((other) => other.getAttribute('aria-selected') === 'true');
+      if (currentTab === tab) {
+        if (focus) tab.focus();
+        return;
+      }
+
+      const currentPanel = currentTab
+        ? document.getElementById(currentTab.getAttribute('aria-controls'))
+        : null;
+      const nextPanel = document.getElementById(tab.getAttribute('aria-controls'));
+      const movingForward = tabs.indexOf(tab) > tabs.indexOf(currentTab);
+
+      window.clearTimeout(transitionTimer);
+      if (transitionFrame) window.cancelAnimationFrame(transitionFrame);
+      panels.forEach((panel) => {
+        panel.classList.remove(...transitionClasses);
+        panel.hidden = panel !== currentPanel;
+        panel.removeAttribute('aria-hidden');
+      });
+
       tabs.forEach((other) => {
         const on = other === tab;
         other.setAttribute('aria-selected', String(on));
         other.tabIndex = on ? 0 : -1;
-        const panel = document.getElementById(other.getAttribute('aria-controls'));
-        if (panel) panel.hidden = !on;
       });
+
+      if (
+        !currentPanel ||
+        !nextPanel ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        panels.forEach((panel) => {
+          panel.hidden = panel !== nextPanel;
+        });
+        if (focus) tab.focus();
+        return;
+      }
+
+      const enteringClass = movingForward ? 'is-entering-forward' : 'is-entering-backward';
+      const leavingClass = movingForward ? 'is-leaving-forward' : 'is-leaving-backward';
+      nextPanel.hidden = false;
+      currentPanel.setAttribute('aria-hidden', 'true');
+      nextPanel.classList.add(enteringClass);
+      currentPanel.classList.add(leavingClass);
+
+      transitionFrame = window.requestAnimationFrame(() => {
+        transitionFrame = window.requestAnimationFrame(() => {
+          nextPanel.classList.remove(enteringClass);
+          transitionFrame = 0;
+        });
+      });
+
+      transitionTimer = window.setTimeout(() => {
+        currentPanel.hidden = true;
+        currentPanel.removeAttribute('aria-hidden');
+        currentPanel.classList.remove(leavingClass);
+        nextPanel.classList.remove(enteringClass);
+        transitionTimer = 0;
+      }, 460);
+
       if (focus) tab.focus();
     };
 
@@ -235,8 +299,8 @@
       tab.addEventListener('keydown', (event) => {
         const at = tabs.indexOf(tab);
         let next;
-        if (event.key === 'ArrowRight') next = (at + 1) % tabs.length;
-        else if (event.key === 'ArrowLeft') next = (at - 1 + tabs.length) % tabs.length;
+        if (event.key === 'ArrowDown') next = (at + 1) % tabs.length;
+        else if (event.key === 'ArrowUp') next = (at - 1 + tabs.length) % tabs.length;
         else if (event.key === 'Home') next = 0;
         else if (event.key === 'End') next = tabs.length - 1;
         else return;

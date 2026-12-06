@@ -135,54 +135,66 @@
 
     <section id="skills" class="wrap">
       <h2>Languages</h2>
-      <p class="section-lede">Six languages, each with a different place in my projects. Select one to see where it fits.</p>
+      <p class="section-lede">From kernel code to browser interfaces, these are the tools I reach for.</p>
 
       <div class="lang-browser">
-        <div class="lang-list" role="tablist" aria-label="Languages I work with" aria-orientation="horizontal">
+        <div class="lang-list" role="tablist" aria-label="Languages I work with" aria-orientation="vertical">
           <button class="lang-tab" role="tab" id="tab-c" aria-controls="panel-c" aria-selected="true" tabindex="0">
+            <span class="lang-index" aria-hidden="true">01</span>
             <span class="lang-name">C</span>
           </button>
           <button class="lang-tab" role="tab" id="tab-rust" aria-controls="panel-rust" aria-selected="false" tabindex="-1">
+            <span class="lang-index" aria-hidden="true">02</span>
             <span class="lang-name">Rust</span>
           </button>
           <button class="lang-tab" role="tab" id="tab-python" aria-controls="panel-python" aria-selected="false" tabindex="-1">
+            <span class="lang-index" aria-hidden="true">03</span>
             <span class="lang-name">Python</span>
           </button>
           <button class="lang-tab" role="tab" id="tab-ts" aria-controls="panel-ts" aria-selected="false" tabindex="-1">
+            <span class="lang-index" aria-hidden="true">04</span>
             <span class="lang-name">TypeScript / JavaScript</span>
           </button>
           <button class="lang-tab" role="tab" id="tab-csharp" aria-controls="panel-csharp" aria-selected="false" tabindex="-1">
+            <span class="lang-index" aria-hidden="true">05</span>
             <span class="lang-name">C#</span>
           </button>
           <button class="lang-tab" role="tab" id="tab-cpp" aria-controls="panel-cpp" aria-selected="false" tabindex="-1">
+            <span class="lang-index" aria-hidden="true">06</span>
             <span class="lang-name">C++</span>
           </button>
         </div>
 
         <div class="lang-panels">
           <div class="lang-panel" role="tabpanel" id="panel-c" aria-labelledby="tab-c" tabindex="0">
-            <p class="lang-where">Where it shows up &mdash; GC-AOS</p>
-            <p class="lang-desc">GC-AOS's kernel, boot path, and drivers give me direct control over memory, hardware, and every pointer.</p>
+            <h3 class="lang-panel-title">C</h3>
+            <p class="lang-where">GC-AOS / kernel and drivers</p>
+            <p class="lang-desc">Where I work closest to the machine: the boot path, kernel, and drivers, with direct control over memory and hardware.</p>
           </div>
           <div class="lang-panel" role="tabpanel" id="panel-rust" aria-labelledby="tab-rust" tabindex="0" hidden>
-            <p class="lang-where">Where it shows up &mdash; systems tooling</p>
-            <p class="lang-desc">I use Rust to explore systems tools where ownership helps keep low-level code predictable.</p>
+            <h3 class="lang-panel-title">Rust</h3>
+            <p class="lang-where">Systems tooling</p>
+            <p class="lang-desc">I am exploring Rust for low-level tools, learning how ownership can make systems code easier to reason about.</p>
           </div>
           <div class="lang-panel" role="tabpanel" id="panel-python" aria-labelledby="tab-python" tabindex="0" hidden>
-            <p class="lang-where">Where it shows up &mdash; experiments</p>
-            <p class="lang-desc">Parsers, generators, small servers, and scripts help me test ideas quickly.</p>
+            <h3 class="lang-panel-title">Python</h3>
+            <p class="lang-where">Experiments and automation</p>
+            <p class="lang-desc">A quick path from idea to experiment: parsers, generators, small servers, and scripts.</p>
           </div>
           <div class="lang-panel" role="tabpanel" id="panel-ts" aria-labelledby="tab-ts" tabindex="0" hidden>
-            <p class="lang-where">Where it shows up &mdash; EncryptHome, RACE, instrux, OffNet</p>
-            <p class="lang-desc">I build browser apps and interactive interfaces, including this portfolio and several project tools.</p>
+            <h3 class="lang-panel-title">TypeScript / JavaScript</h3>
+            <p class="lang-where">EncryptHome / RACE / instrux / OffNet</p>
+            <p class="lang-desc">The languages behind my browser apps and interactive interfaces, including this portfolio and several project tools.</p>
           </div>
           <div class="lang-panel" role="tabpanel" id="panel-csharp" aria-labelledby="tab-csharp" tabindex="0" hidden>
-            <p class="lang-where">Where it shows up &mdash; desktop</p>
-            <p class="lang-desc">I use C# for Windows desktop apps, especially where managed code meets the operating system.</p>
+            <h3 class="lang-panel-title">C#</h3>
+            <p class="lang-where">Windows desktop apps</p>
+            <p class="lang-desc">For desktop applications that work close to Windows and its APIs, with the speed of iteration of a managed language.</p>
           </div>
           <div class="lang-panel" role="tabpanel" id="panel-cpp" aria-labelledby="tab-cpp" tabindex="0" hidden>
-            <p class="lang-where">Where it shows up &mdash; Backend-roadmap</p>
-            <p class="lang-desc">Backend-roadmap lets me explore larger programs while keeping memory and object lifetimes explicit.</p>
+            <h3 class="lang-panel-title">C++</h3>
+            <p class="lang-where">Backend-roadmap</p>
+            <p class="lang-desc">I use it to explore larger programs and make memory ownership and object lifetimes explicit.</p>
           </div>
         </div>
       </div>
